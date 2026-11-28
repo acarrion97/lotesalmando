@@ -2,9 +2,9 @@
  * Reglas de descuento de los planes de pago (tabla `plan`).
  *
  * Un descuento es un porcentaje (1..100) por modalidad (mensual / anual) con
- * un rango de vigencia opcional `desde`/`hasta` (fechas ISO, en UTC) y un
- * codigo de cupon de Hotmart que se agrega al link de pago mientras este
- * vigente.
+ * un rango de vigencia opcional `desde`/`hasta` (fechas ISO, en UTC) y el
+ * ENLACE DE DESCUENTO de Hotmart que se usa para pagar mientras este vigente
+ * (por ejemplo https://pay.hotmart.com/XXXX?off=YYYY).
  *
  * Cualquier campo en NULL (o un rango que no contiene al "ahora") significa
  * que no hay descuento: el precio que se muestra y se cobra es el de lista.
@@ -21,8 +21,8 @@ export interface DescuentoConfig {
   desde: string | null;
   /** Fin de vigencia (ISO, fin de dia). NULL = sin limite. */
   hasta: string | null;
-  /** Codigo de cupon de Hotmart del checkout. NULL = sin cupon. */
-  cupon: string | null;
+  /** Enlace de descuento de Hotmart. NULL = se usa el enlace normal. */
+  url: string | null;
 }
 
 /** Descuento vigente ya calculado contra un instante concreto. */
@@ -34,8 +34,8 @@ export interface DescuentoVigente {
   final: number;
   /** Fin de vigencia (ISO) si lo tiene. */
   hasta: string | null;
-  /** Codigo de cupon a aplicar al checkout, si lo tiene. */
-  cupon: string | null;
+  /** Enlace de descuento a usar mientras el descuento este vigente. */
+  url: string | null;
 }
 
 const dinero = (valor: number): number => Math.round(valor * 100) / 100;
@@ -85,25 +85,19 @@ export function calcularDescuento(
     original: precio,
     final: precioConDescuento(precio, config.pct as number),
     hasta: config.hasta,
-    cupon: config.cupon,
+    url: config.url,
   };
 }
 
 /**
- * Agrega el cupon al link de checkout de Hotmart (?coupon=CODIGO), sin pisar
- * un cupon que la URL ya traiga. Si el cupon esta vacio, la URL queda igual.
+ * Enlace de pago de una modalidad: mientras el descuento este vigente y
+ * tenga enlace propio, se usa ese; si no, el enlace normal del plan.
+ * Sin ninguno de los dos no hay link de pago.
  */
-export function agregarCupon(url: string, cupon: string | null): string {
-  const codigo = cupon?.trim();
-  if (!codigo) return url;
-
-  try {
-    const destino = new URL(url);
-    if (!destino.searchParams.has("coupon")) destino.searchParams.set("coupon", codigo);
-    return destino.toString();
-  } catch {
-    // URL relativa o no parseable: se concatena a mano.
-    const separador = url.includes("?") ? "&" : "?";
-    return `${url}${separador}coupon=${encodeURIComponent(codigo)}`;
-  }
+export function resolverUrlCheckout(
+  base: string | null | undefined,
+  descuento: DescuentoVigente | null,
+): string | null {
+  const url = descuento?.url?.trim() || base?.trim();
+  return url || null;
 }

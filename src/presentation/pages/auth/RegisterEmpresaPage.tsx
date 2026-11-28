@@ -120,7 +120,7 @@ export function RegisterEmpresaPage({ tipo = "empresa" }: Props) {
 
     // Alta con pago directo: el plan elegido queda guardado en la empresa y
     // se abre directo el enlace de pago de Hotmart (no hay paso de eleccion).
-    // Si el descuento mensual esta vigente, el link lleva su cupon (?coupon=).
+    // Si el descuento mensual esta vigente, se paga con su enlace de descuento.
     const urlPagoDirecto = planActual ? checkoutDePlan(planActual, "mensual") : null;
 
     if (esRegistroDirecto && planActual && urlPagoDirecto && result.idEmpresa) {

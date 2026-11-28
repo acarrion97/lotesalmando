@@ -14,14 +14,14 @@ export interface PlanDto {
   descuento_mensual_pct: number | null;
   descuento_mensual_desde: string | null;
   descuento_mensual_hasta: string | null;
-  /** Cupon de Hotmart del checkout mensual (solo mientras el descuento esta vigente). */
-  cupon_mensual: string | null;
+  /** Enlace de descuento de Hotmart mensual (solo mientras el descuento esta vigente). */
+  url_descuento_mensual: string | null;
   /** Descuento % de la modalidad anual (1..100). NULL = sin descuento. */
   descuento_anual_pct: number | null;
   descuento_anual_desde: string | null;
   descuento_anual_hasta: string | null;
-  /** Cupon de Hotmart del checkout anual (solo mientras el descuento esta vigente). */
-  cupon_anual: string | null;
+  /** Enlace de descuento de Hotmart anual (solo mientras el descuento esta vigente). */
+  url_descuento_anual: string | null;
   orden: number;
   activo: boolean;
   /**

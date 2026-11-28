@@ -18,12 +18,14 @@ export interface GuardarPlanInput {
   descuento_mensual_pct: number | null;
   descuento_mensual_desde: string | null;
   descuento_mensual_hasta: string | null;
-  cupon_mensual: string | null;
+  /** Enlace de descuento de Hotmart (mensual). NULL = se usa el enlace normal. */
+  url_descuento_mensual: string | null;
   /** Descuento % de la modalidad anual (1..100). NULL = sin descuento. */
   descuento_anual_pct: number | null;
   descuento_anual_desde: string | null;
   descuento_anual_hasta: string | null;
-  cupon_anual: string | null;
+  /** Enlace de descuento de Hotmart (anual). NULL = se usa el enlace normal. */
+  url_descuento_anual: string | null;
   orden: number;
   activo: boolean;
   /** Plan "unico": solo por su pagina /registro/<clave> (pago directo), fuera de /registro/planes. */
@@ -88,11 +90,11 @@ export class GuardarPlanUseCase {
       descuento_mensual_pct: pctMensual,
       descuento_mensual_desde: pctMensual ? input.descuento_mensual_desde : null,
       descuento_mensual_hasta: pctMensual ? input.descuento_mensual_hasta : null,
-      cupon_mensual: pctMensual ? input.cupon_mensual?.trim() || null : null,
+      url_descuento_mensual: pctMensual ? input.url_descuento_mensual?.trim() || null : null,
       descuento_anual_pct: pctAnual,
       descuento_anual_desde: pctAnual ? input.descuento_anual_desde : null,
       descuento_anual_hasta: pctAnual ? input.descuento_anual_hasta : null,
-      cupon_anual: pctAnual ? input.cupon_anual?.trim() || null : null,
+      url_descuento_anual: pctAnual ? input.url_descuento_anual?.trim() || null : null,
       orden: input.orden,
       activo: input.activo,
       es_unico: input.es_unico,
@@ -128,11 +130,11 @@ export class GuardarPlanUseCase {
       descuento_mensual_pct: plan.descuento_mensual_pct,
       descuento_mensual_desde: plan.descuento_mensual_desde,
       descuento_mensual_hasta: plan.descuento_mensual_hasta,
-      cupon_mensual: plan.cupon_mensual,
+      url_descuento_mensual: plan.url_descuento_mensual,
       descuento_anual_pct: plan.descuento_anual_pct,
       descuento_anual_desde: plan.descuento_anual_desde,
       descuento_anual_hasta: plan.descuento_anual_hasta,
-      cupon_anual: plan.cupon_anual,
+      url_descuento_anual: plan.url_descuento_anual,
       orden: plan.orden,
       activo: plan.activo,
       es_unico: plan.es_unico,

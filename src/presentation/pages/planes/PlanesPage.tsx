@@ -49,11 +49,11 @@ interface FormValues {
   descuento_mensual_pct?: number | null;
   descuento_mensual_desde?: Dayjs | null;
   descuento_mensual_hasta?: Dayjs | null;
-  cupon_mensual?: string;
+  url_descuento_mensual?: string;
   descuento_anual_pct?: number | null;
   descuento_anual_desde?: Dayjs | null;
   descuento_anual_hasta?: Dayjs | null;
-  cupon_anual?: string;
+  url_descuento_anual?: string;
   orden: number;
   activo: boolean;
   es_unico: boolean;
@@ -339,11 +339,11 @@ export function PlanesPage() {
       descuento_mensual_pct: plan.descuento_mensual_pct,
       descuento_mensual_desde: plan.descuento_mensual_desde,
       descuento_mensual_hasta: plan.descuento_mensual_hasta,
-      cupon_mensual: plan.cupon_mensual,
+      url_descuento_mensual: plan.url_descuento_mensual,
       descuento_anual_pct: plan.descuento_anual_pct,
       descuento_anual_desde: plan.descuento_anual_desde,
       descuento_anual_hasta: plan.descuento_anual_hasta,
-      cupon_anual: plan.cupon_anual,
+      url_descuento_anual: plan.url_descuento_anual,
       orden: plan.orden,
       activo: plan.activo,
       es_unico: plan.es_unico,
@@ -381,11 +381,11 @@ export function PlanesPage() {
       descuento_mensual_pct: plan.descuento_mensual_pct,
       descuento_mensual_desde: aDayjs(plan.descuento_mensual_desde),
       descuento_mensual_hasta: aDayjs(plan.descuento_mensual_hasta),
-      cupon_mensual: plan.cupon_mensual ?? undefined,
+      url_descuento_mensual: plan.url_descuento_mensual ?? undefined,
       descuento_anual_pct: plan.descuento_anual_pct,
       descuento_anual_desde: aDayjs(plan.descuento_anual_desde),
       descuento_anual_hasta: aDayjs(plan.descuento_anual_hasta),
-      cupon_anual: plan.cupon_anual ?? undefined,
+      url_descuento_anual: plan.url_descuento_anual ?? undefined,
       orden: plan.orden,
       activo: plan.activo,
       es_unico: plan.es_unico,
@@ -429,11 +429,11 @@ export function PlanesPage() {
       descuento_mensual_pct: values.descuento_mensual_pct ?? null,
       descuento_mensual_desde: inicioDeDia(values.descuento_mensual_desde),
       descuento_mensual_hasta: finDeDia(values.descuento_mensual_hasta),
-      cupon_mensual: values.cupon_mensual?.trim() || null,
+      url_descuento_mensual: values.url_descuento_mensual?.trim() || null,
       descuento_anual_pct: values.descuento_anual_pct ?? null,
       descuento_anual_desde: inicioDeDia(values.descuento_anual_desde),
       descuento_anual_hasta: finDeDia(values.descuento_anual_hasta),
-      cupon_anual: values.cupon_anual?.trim() || null,
+      url_descuento_anual: values.url_descuento_anual?.trim() || null,
       orden: values.orden ?? 0,
       activo: values.activo ?? true,
       es_unico: values.es_unico ?? false,
@@ -656,12 +656,12 @@ export function PlanesPage() {
           <Paragraph type="secondary" style={{ fontSize: 12, marginBottom: 4 }}>
             <strong>Descuentos:</strong> el porcentaje es lo que activa el descuento; sin fechas
             queda vigente hasta que lo cambies. Mientras el descuento esté vigente, la tarjeta del
-            plan muestra el precio tachado + precio final y el link de pago lleva su cupón
-            (?coupon=). Sin porcentaje no se guarda descuento.
+            plan muestra el precio tachado + precio final y al pagar se usa el enlace de descuento
+            de Hotmart; sin porcentaje no se guarda descuento y tampoco se guarda el enlace.
           </Paragraph>
 
           <Row gutter={12}>
-            <Col xs={24} sm={12} lg={6}>
+            <Col xs={24} sm={12} lg={8}>
               <Form.Item
                 name="descuento_mensual_pct"
                 label="Desc. mensual (%)"
@@ -675,7 +675,7 @@ export function PlanesPage() {
                 />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={12} lg={6}>
+            <Col xs={24} sm={12} lg={8}>
               <Form.Item
                 name="descuento_mensual_desde"
                 label="Vigente desde"
@@ -684,7 +684,7 @@ export function PlanesPage() {
                 <DatePicker style={{ width: "100%" }} placeholder="Sin fecha" />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={12} lg={6}>
+            <Col xs={24} sm={12} lg={8}>
               <Form.Item
                 name="descuento_mensual_hasta"
                 label="Vigente hasta"
@@ -705,19 +705,19 @@ export function PlanesPage() {
                 <DatePicker style={{ width: "100%" }} placeholder="Sin fecha" />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={12} lg={6}>
-              <Form.Item
-                name="cupon_mensual"
-                label="Cupón Hotmart (mensual)"
-                tooltip="Código de cupón de Hotmart que se agrega al link de pago (?coupon=CODIGO) mientras el descuento esté vigente."
-              >
-                <Input placeholder="Ej: PROMO20" />
-              </Form.Item>
-            </Col>
           </Row>
 
+          <Form.Item
+            name="url_descuento_mensual"
+            label="Enlace de descuento Hotmart (mensual)"
+            tooltip="Link de descuento que genera Hotmart (ej. https://pay.hotmart.com/XXXX?off=YYYY). Se usa para pagar mientras el descuento esté vigente; si está vacío o venció, se usa el link de pago normal."
+            rules={[{ type: "url", message: "Debe ser una URL válida" }]}
+          >
+            <Input placeholder="https://pay.hotmart.com/..." />
+          </Form.Item>
+
           <Row gutter={12}>
-            <Col xs={24} sm={12} lg={6}>
+            <Col xs={24} sm={12} lg={8}>
               <Form.Item
                 name="descuento_anual_pct"
                 label="Desc. anual (%)"
@@ -731,7 +731,7 @@ export function PlanesPage() {
                 />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={12} lg={6}>
+            <Col xs={24} sm={12} lg={8}>
               <Form.Item
                 name="descuento_anual_desde"
                 label="Vigente desde"
@@ -740,7 +740,7 @@ export function PlanesPage() {
                 <DatePicker style={{ width: "100%" }} placeholder="Sin fecha" />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={12} lg={6}>
+            <Col xs={24} sm={12} lg={8}>
               <Form.Item
                 name="descuento_anual_hasta"
                 label="Vigente hasta"
@@ -761,16 +761,16 @@ export function PlanesPage() {
                 <DatePicker style={{ width: "100%" }} placeholder="Sin fecha" />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={12} lg={6}>
-              <Form.Item
-                name="cupon_anual"
-                label="Cupón Hotmart (anual)"
-                tooltip="Código de cupón de Hotmart que se agrega al link de pago anual (?coupon=CODIGO) mientras el descuento esté vigente."
-              >
-                <Input placeholder="Ej: ANUAL20" />
-              </Form.Item>
-            </Col>
           </Row>
+
+          <Form.Item
+            name="url_descuento_anual"
+            label="Enlace de descuento Hotmart (anual)"
+            tooltip="Link de descuento que genera Hotmart para la modalidad anual. Se usa para pagar mientras el descuento esté vigente; si está vacío o venció, se usa el link de pago anual normal."
+            rules={[{ type: "url", message: "Debe ser una URL válida" }]}
+          >
+            <Input placeholder="https://pay.hotmart.com/..." />
+          </Form.Item>
 
           <Row gutter={12}>
             <Col xs={24} sm={12}>

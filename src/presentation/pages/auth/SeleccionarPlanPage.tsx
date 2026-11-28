@@ -125,8 +125,8 @@ export function SeleccionarPlanPage() {
 
   const elegirPlan = (plan: PlanDto) => {
     setPlanAbierto(plan.clave);
-    // Si el descuento esta vigente, el link lleva el cupon (?coupon=) para
-    // que Hotmart cobre el precio promocional.
+    // Si el descuento esta vigente, se paga con su enlace de descuento
+    // de Hotmart; si no, con el enlace normal.
     const urlCheckout = checkoutDePlan(plan, periodicidad);
     const abrirCheckout = () => {
       if (urlCheckout) {

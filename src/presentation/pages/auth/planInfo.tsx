@@ -15,9 +15,9 @@ import type {
   ModalidadPlan,
 } from "@/domain/plan/services/descuentosPlan";
 import {
-  agregarCupon,
   calcularDescuento,
   descuentoVigente,
+  resolverUrlCheckout,
 } from "@/domain/plan/services/descuentosPlan";
 
 const { Text } = Typography;
@@ -96,13 +96,13 @@ export function configDeDescuento(plan: PlanDto, modalidad: ModalidadPlan): Desc
         pct: plan.descuento_anual_pct,
         desde: plan.descuento_anual_desde,
         hasta: plan.descuento_anual_hasta,
-        cupon: plan.cupon_anual,
+        url: plan.url_descuento_anual,
       }
     : {
         pct: plan.descuento_mensual_pct,
         desde: plan.descuento_mensual_desde,
         hasta: plan.descuento_mensual_hasta,
-        cupon: plan.cupon_mensual,
+        url: plan.url_descuento_mensual,
       };
 }
 
@@ -147,21 +147,17 @@ export function descuentoDePlan(
 }
 
 /**
- * Link de pago de la modalidad, con el cupon de Hotmart (?coupon=CODIGO)
- * agregado solo cuando el descuento esta vigente: fuera de la vigencia el
- * checkout cobra el precio de lista.
+ * Link de pago de la modalidad: mientras el descuento este vigente y tenga
+ * enlace propio de Hotmart, se usa ese; si no, el enlace de pago normal.
+ * Fuera de la vigencia el checkout cobra el precio de lista.
  */
 export function checkoutDePlan(
   plan: PlanDto,
   modalidad: ModalidadPlan,
   ahora: Date = new Date(),
 ): string | null {
-  const base = (modalidad === "anual" ? plan.url_checkout_anual : plan.url_checkout)?.trim();
-  if (!base) return null;
-
-  const descuento = descuentoDePlan(plan, modalidad, ahora);
-  if (!descuento?.cupon) return base;
-  return agregarCupon(base, descuento.cupon);
+  const base = modalidad === "anual" ? plan.url_checkout_anual : plan.url_checkout;
+  return resolverUrlCheckout(base, descuentoDePlan(plan, modalidad, ahora));
 }
 
 /** "31/12/2026" - fecha corta en local (no la de UTC del ISO). */

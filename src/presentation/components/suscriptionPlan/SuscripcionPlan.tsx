@@ -137,8 +137,8 @@ export function SuscripcionPlan() {
     }
 
     setPlanAbierto(planElegido.clave);
-    // Si el descuento esta vigente, el link lleva el cupon (?coupon=) para
-    // que Hotmart cobre el precio promocional.
+    // Si el descuento esta vigente, se paga con su enlace de descuento
+    // de Hotmart; si no, con el enlace normal.
     const urlPago = checkoutDePlan(planElegido, "mensual");
     const ventanaCheckout = urlPago ? window.open("", "_blank") : null;
     if (ventanaCheckout) ventanaCheckout.opener = null;

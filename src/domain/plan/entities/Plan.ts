@@ -23,16 +23,16 @@ export interface Plan {
   descuento_mensual_desde: string | null;
   /** Fin de vigencia del descuento mensual (ISO UTC, fin de dia). NULL = sin limite. */
   descuento_mensual_hasta: string | null;
-  /** Cupon de Hotmart del checkout mensual, aplicado mientras el descuento este vigente. */
-  cupon_mensual: string | null;
+  /** Enlace de descuento de Hotmart (mensual), usado mientras el descuento este vigente. */
+  url_descuento_mensual: string | null;
   /** Descuento % de la modalidad anual (1..100). NULL = sin descuento. */
   descuento_anual_pct: number | null;
   /** Inicio de vigencia del descuento anual (ISO UTC). NULL = sin limite. */
   descuento_anual_desde: string | null;
   /** Fin de vigencia del descuento anual (ISO UTC, fin de dia). NULL = sin limite. */
   descuento_anual_hasta: string | null;
-  /** Cupon de Hotmart del checkout anual, aplicado mientras el descuento este vigente. */
-  cupon_anual: string | null;
+  /** Enlace de descuento de Hotmart (anual), usado mientras el descuento este vigente. */
+  url_descuento_anual: string | null;
   /** Position de presentacion (menor = primero). */
   orden: number;
   /** Los inactivos no se muestran en la pagina publica de eleccion. */
