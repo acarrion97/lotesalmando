@@ -17,7 +17,7 @@ import { useAuth } from "@/presentation/providers/AuthProvider";
 import { registroEmpresaSchema } from "@/presentation/validations";
 import { usePlanes } from "@/presentation/hooks";
 import { useSeleccionarPlan } from "@/presentation/hooks/useSeleccionarPlan";
-import { planesUnicos, iconoDePlan, limitesDePlan, precioFormateado } from "./planInfo";
+import { planesUnicos, iconoDePlan, limitesDePlan, PrecioPlan, checkoutDePlan } from "./planInfo";
 
 const { Text, Title } = Typography;
 
@@ -120,14 +120,17 @@ export function RegisterEmpresaPage({ tipo = "empresa" }: Props) {
 
     // Alta con pago directo: el plan elegido queda guardado en la empresa y
     // se abre directo el enlace de pago de Hotmart (no hay paso de eleccion).
-    if (esRegistroDirecto && planActual && planActual.url_checkout && result.idEmpresa) {
+    // Si el descuento mensual esta vigente, el link lleva su cupon (?coupon=).
+    const urlPagoDirecto = planActual ? checkoutDePlan(planActual, "mensual") : null;
+
+    if (esRegistroDirecto && planActual && urlPagoDirecto && result.idEmpresa) {
       // La eleccion del plan es solo para que el webhook y el panel la
       // sepan: si falla, el pago se puede hacer igual.
       seleccionarPlan.mutate(
         { idEmpresa: result.idEmpresa, plan: planActual.clave },
         { onError: () => undefined },
       );
-      window.open(planActual.url_checkout, "_blank", "noopener,noreferrer");
+      window.open(urlPagoDirecto, "_blank", "noopener,noreferrer");
       // El registro NO pasa por /registro/planes: el pago va directo, asi que
       // esta pestana queda en /login esperando que el webhook confirme.
       navigate("/login", {
@@ -138,7 +141,7 @@ export function RegisterEmpresaPage({ tipo = "empresa" }: Props) {
       return;
     }
 
-    if (esRegistroDirecto && planActual && !planActual.url_checkout) {
+    if (esRegistroDirecto && planActual && !urlPagoDirecto) {
       messageApi.warning(
         `El ${planActual.nombre} aun no tiene link de pago configurado. Elige tu plan en el siguiente paso.`,
       );
@@ -237,18 +240,7 @@ export function RegisterEmpresaPage({ tipo = "empresa" }: Props) {
                 )}
               </div>
 
-              {plan.precio != null && (
-                <div style={{ textAlign: "center", marginBottom: 12 }}>
-                  <Text strong style={{ fontSize: 30, lineHeight: 1.2 }}>
-                    {precioFormateado(plan.precio)}
-                  </Text>
-                  <div>
-                    <Text type="secondary" style={{ fontSize: 13 }}>
-                      por mes
-                    </Text>
-                  </div>
-                </div>
-              )}
+              <PrecioPlan plan={plan} modalidad="mensual" size={30} />
 
               {limites.length > 0 && (
                 <div

@@ -89,6 +89,14 @@ export interface Database {
           precio: number | null;
           precio_anual: number | null;
           es_unico: boolean;
+          descuento_mensual_pct: number | null;
+          descuento_mensual_desde: string | null;
+          descuento_mensual_hasta: string | null;
+          cupon_mensual: string | null;
+          descuento_anual_pct: number | null;
+          descuento_anual_desde: string | null;
+          descuento_anual_hasta: string | null;
+          cupon_anual: string | null;
         };
         Insert: {
           id_plan?: number;
@@ -108,6 +116,14 @@ export interface Database {
           precio?: number | null;
           precio_anual?: number | null;
           es_unico?: boolean;
+          descuento_mensual_pct?: number | null;
+          descuento_mensual_desde?: string | null;
+          descuento_mensual_hasta?: string | null;
+          cupon_mensual?: string | null;
+          descuento_anual_pct?: number | null;
+          descuento_anual_desde?: string | null;
+          descuento_anual_hasta?: string | null;
+          cupon_anual?: string | null;
         };
         Update: {
           id_plan?: number;
@@ -127,6 +143,14 @@ export interface Database {
           precio?: number | null;
           precio_anual?: number | null;
           es_unico?: boolean;
+          descuento_mensual_pct?: number | null;
+          descuento_mensual_desde?: string | null;
+          descuento_mensual_hasta?: string | null;
+          cupon_mensual?: string | null;
+          descuento_anual_pct?: number | null;
+          descuento_anual_desde?: string | null;
+          descuento_anual_hasta?: string | null;
+          cupon_anual?: string | null;
         };
       };
       partnership: {

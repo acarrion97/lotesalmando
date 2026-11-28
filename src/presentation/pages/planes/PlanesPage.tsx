@@ -3,6 +3,7 @@ import {
   Alert,
   Button,
   Col,
+  DatePicker,
   Form,
   Image,
   Input,
@@ -12,11 +13,14 @@ import {
   Row,
   Space,
   Switch,
+  Tag,
   Tooltip,
   Typography,
   Upload,
   message,
 } from "antd";
+import dayjs from "dayjs";
+import type { Dayjs } from "dayjs";
 import { DeleteOutlined, EditOutlined, PictureOutlined, PlusOutlined } from "@ant-design/icons";
 import type { TableColumnType, UploadFile } from "antd";
 import {
@@ -28,6 +32,7 @@ import {
 } from "@/presentation/hooks";
 import { DataTable } from "@/presentation/components/common/DataTable";
 import { PageToolbar } from "@/presentation/components/common/PageToolbar";
+import { descuentoConfigurado, fechaCorta } from "@/presentation/pages/auth/planInfo";
 import type { PlanDto } from "@/application/plan/dto/PlanDto";
 import type { GuardarPlanInput } from "@/application/plan/use-cases/GuardarPlanUseCase";
 
@@ -41,6 +46,14 @@ interface FormValues {
   url_checkout_anual?: string;
   precio?: number | null;
   precio_anual?: number | null;
+  descuento_mensual_pct?: number | null;
+  descuento_mensual_desde?: Dayjs | null;
+  descuento_mensual_hasta?: Dayjs | null;
+  cupon_mensual?: string;
+  descuento_anual_pct?: number | null;
+  descuento_anual_desde?: Dayjs | null;
+  descuento_anual_hasta?: Dayjs | null;
+  cupon_anual?: string;
   orden: number;
   activo: boolean;
   es_unico: boolean;
@@ -48,6 +61,13 @@ interface FormValues {
   max_lotes_por_proyecto?: number | null;
   max_usuarios?: number | null;
 }
+
+/** Dia ISO UTC completo: el "desde" empieza y el "hasta" termina ese dia. */
+const inicioDeDia = (fecha: Dayjs | null | undefined): string | null =>
+  fecha ? fecha.startOf("day").toISOString() : null;
+const finDeDia = (fecha: Dayjs | null | undefined): string | null =>
+  fecha ? fecha.endOf("day").toISOString() : null;
+const aDayjs = (iso: string | null): Dayjs | null => (iso ? dayjs(iso) : null);
 
 /** Texto compacto de los limites de un plan (NULL = sin limite). */
 function limitesTexto(p: PlanDto): string {
@@ -141,6 +161,44 @@ export function PlanesPage() {
           ) : (
             <Text type="secondary">Sin precio</Text>
           ),
+      },
+      {
+        title: "Descuento",
+        key: "descuento",
+        width: 180,
+        render: (_: unknown, fila: PlanDto) => {
+          const etiqueta = (tipo: string, desc: ReturnType<typeof descuentoConfigurado>) => {
+            if (!desc) return null;
+            const sufijo = [
+              desc.vigente ? "" : "inactivo",
+              desc.hasta ? `hasta ${fechaCorta(desc.hasta)}` : "",
+            ]
+              .filter(Boolean)
+              .join(" · ");
+            return (
+              <div key={tipo}>
+                <Tag color={desc.vigente ? "volcano" : "default"} style={{ marginInlineEnd: 0 }}>
+                  {tipo} {desc.pct}%
+                </Tag>
+                {sufijo && (
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    {sufijo}
+                  </Text>
+                )}
+              </div>
+            );
+          };
+
+          const mensual = etiqueta("Mensual", descuentoConfigurado(fila, "mensual"));
+          const anual = etiqueta("Anual", descuentoConfigurado(fila, "anual"));
+
+          if (!mensual && !anual) return <Text type="secondary">Sin descuento</Text>;
+          return (
+            <Space direction="vertical" size={2}>
+              {[mensual, anual]}
+            </Space>
+          );
+        },
       },
       {
         title: "Límites",
@@ -278,6 +336,14 @@ export function PlanesPage() {
       url_checkout_anual: plan.url_checkout_anual,
       precio: plan.precio,
       precio_anual: plan.precio_anual,
+      descuento_mensual_pct: plan.descuento_mensual_pct,
+      descuento_mensual_desde: plan.descuento_mensual_desde,
+      descuento_mensual_hasta: plan.descuento_mensual_hasta,
+      cupon_mensual: plan.cupon_mensual,
+      descuento_anual_pct: plan.descuento_anual_pct,
+      descuento_anual_desde: plan.descuento_anual_desde,
+      descuento_anual_hasta: plan.descuento_anual_hasta,
+      cupon_anual: plan.cupon_anual,
       orden: plan.orden,
       activo: plan.activo,
       es_unico: plan.es_unico,
@@ -312,6 +378,14 @@ export function PlanesPage() {
       url_checkout_anual: plan.url_checkout_anual ?? undefined,
       precio: plan.precio,
       precio_anual: plan.precio_anual,
+      descuento_mensual_pct: plan.descuento_mensual_pct,
+      descuento_mensual_desde: aDayjs(plan.descuento_mensual_desde),
+      descuento_mensual_hasta: aDayjs(plan.descuento_mensual_hasta),
+      cupon_mensual: plan.cupon_mensual ?? undefined,
+      descuento_anual_pct: plan.descuento_anual_pct,
+      descuento_anual_desde: aDayjs(plan.descuento_anual_desde),
+      descuento_anual_hasta: aDayjs(plan.descuento_anual_hasta),
+      cupon_anual: plan.cupon_anual ?? undefined,
       orden: plan.orden,
       activo: plan.activo,
       es_unico: plan.es_unico,
@@ -352,6 +426,14 @@ export function PlanesPage() {
       url_checkout_anual: values.url_checkout_anual ?? null,
       precio: values.precio ?? null,
       precio_anual: values.precio_anual ?? null,
+      descuento_mensual_pct: values.descuento_mensual_pct ?? null,
+      descuento_mensual_desde: inicioDeDia(values.descuento_mensual_desde),
+      descuento_mensual_hasta: finDeDia(values.descuento_mensual_hasta),
+      cupon_mensual: values.cupon_mensual?.trim() || null,
+      descuento_anual_pct: values.descuento_anual_pct ?? null,
+      descuento_anual_desde: inicioDeDia(values.descuento_anual_desde),
+      descuento_anual_hasta: finDeDia(values.descuento_anual_hasta),
+      cupon_anual: values.cupon_anual?.trim() || null,
       orden: values.orden ?? 0,
       activo: values.activo ?? true,
       es_unico: values.es_unico ?? false,
@@ -416,7 +498,7 @@ export function PlanesPage() {
         confirmLoading={guardar.isPending}
         okText="Guardar"
         cancelText="Cancelar"
-        width={680}
+        width={760}
         destroyOnHidden
       >
         <Form form={form} layout="vertical" onFinish={onFinish}>
@@ -567,6 +649,125 @@ export function PlanesPage() {
             <Col xs={24} sm={8}>
               <Form.Item name="activo" label="Activo" valuePropName="checked">
                 <Switch />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Paragraph type="secondary" style={{ fontSize: 12, marginBottom: 4 }}>
+            <strong>Descuentos:</strong> el porcentaje es lo que activa el descuento; sin fechas
+            queda vigente hasta que lo cambies. Mientras el descuento esté vigente, la tarjeta del
+            plan muestra el precio tachado + precio final y el link de pago lleva su cupón
+            (?coupon=). Sin porcentaje no se guarda descuento.
+          </Paragraph>
+
+          <Row gutter={12}>
+            <Col xs={24} sm={12} lg={6}>
+              <Form.Item
+                name="descuento_mensual_pct"
+                label="Desc. mensual (%)"
+                tooltip="Porcentaje de descuento del precio mensual (1 a 100). Vacío = sin descuento."
+              >
+                <InputNumber
+                  min={1}
+                  max={100}
+                  placeholder="Sin descuento"
+                  style={{ width: "100%" }}
+                />
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12} lg={6}>
+              <Form.Item
+                name="descuento_mensual_desde"
+                label="Vigente desde"
+                tooltip="Inicio de la vigencia. Vacío = vigente desde ahora."
+              >
+                <DatePicker style={{ width: "100%" }} placeholder="Sin fecha" />
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12} lg={6}>
+              <Form.Item
+                name="descuento_mensual_hasta"
+                label="Vigente hasta"
+                tooltip="Fin de la vigencia (el día completo). Vacío = sin fecha límite."
+                dependencies={["descuento_mensual_desde"]}
+                rules={[
+                  ({ getFieldValue }) => ({
+                    validator(_: unknown, valor: Dayjs | null) {
+                      const desde = getFieldValue("descuento_mensual_desde");
+                      if (valor && desde && valor.isBefore(desde, "day")) {
+                        return Promise.reject(new Error("Debe ser posterior al inicio"));
+                      }
+                      return Promise.resolve();
+                    },
+                  }),
+                ]}
+              >
+                <DatePicker style={{ width: "100%" }} placeholder="Sin fecha" />
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12} lg={6}>
+              <Form.Item
+                name="cupon_mensual"
+                label="Cupón Hotmart (mensual)"
+                tooltip="Código de cupón de Hotmart que se agrega al link de pago (?coupon=CODIGO) mientras el descuento esté vigente."
+              >
+                <Input placeholder="Ej: PROMO20" />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={12}>
+            <Col xs={24} sm={12} lg={6}>
+              <Form.Item
+                name="descuento_anual_pct"
+                label="Desc. anual (%)"
+                tooltip="Porcentaje de descuento del precio anual (1 a 100). Vacío = sin descuento."
+              >
+                <InputNumber
+                  min={1}
+                  max={100}
+                  placeholder="Sin descuento"
+                  style={{ width: "100%" }}
+                />
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12} lg={6}>
+              <Form.Item
+                name="descuento_anual_desde"
+                label="Vigente desde"
+                tooltip="Inicio de la vigencia. Vacío = vigente desde ahora."
+              >
+                <DatePicker style={{ width: "100%" }} placeholder="Sin fecha" />
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12} lg={6}>
+              <Form.Item
+                name="descuento_anual_hasta"
+                label="Vigente hasta"
+                tooltip="Fin de la vigencia (el día completo). Vacío = sin fecha límite."
+                dependencies={["descuento_anual_desde"]}
+                rules={[
+                  ({ getFieldValue }) => ({
+                    validator(_: unknown, valor: Dayjs | null) {
+                      const desde = getFieldValue("descuento_anual_desde");
+                      if (valor && desde && valor.isBefore(desde, "day")) {
+                        return Promise.reject(new Error("Debe ser posterior al inicio"));
+                      }
+                      return Promise.resolve();
+                    },
+                  }),
+                ]}
+              >
+                <DatePicker style={{ width: "100%" }} placeholder="Sin fecha" />
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={12} lg={6}>
+              <Form.Item
+                name="cupon_anual"
+                label="Cupón Hotmart (anual)"
+                tooltip="Código de cupón de Hotmart que se agrega al link de pago anual (?coupon=CODIGO) mientras el descuento esté vigente."
+              >
+                <Input placeholder="Ej: ANUAL20" />
               </Form.Item>
             </Col>
           </Row>

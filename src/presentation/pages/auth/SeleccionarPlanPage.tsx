@@ -7,7 +7,7 @@ import { useEmpresa } from "@/presentation/providers/EmpresaProvider";
 import { useSeleccionarPlan } from "@/presentation/hooks/useSeleccionarPlan";
 import { usePlanes } from "@/presentation/hooks";
 import { PLANES_FALLBACK } from "./planesPago";
-import { iconoDePlan, limitesDePlan, precioFormateado } from "./planInfo";
+import { PrecioPlan, checkoutDePlan, iconoDePlan, limitesDePlan } from "./planInfo";
 import type { PlanDto } from "@/application/plan/dto/PlanDto";
 
 const { Text, Title } = Typography;
@@ -125,7 +125,9 @@ export function SeleccionarPlanPage() {
 
   const elegirPlan = (plan: PlanDto) => {
     setPlanAbierto(plan.clave);
-    const urlCheckout = periodicidad === "anual" ? plan.url_checkout_anual : plan.url_checkout;
+    // Si el descuento esta vigente, el link lleva el cupon (?coupon=) para
+    // que Hotmart cobre el precio promocional.
+    const urlCheckout = checkoutDePlan(plan, periodicidad);
     const abrirCheckout = () => {
       if (urlCheckout) {
         window.open(urlCheckout, "_blank", "noopener,noreferrer");
@@ -264,37 +266,30 @@ export function SeleccionarPlanPage() {
                     </div>
                   </div>
 
-                  {plan.precio != null && periodicidad === "mensual" && (
-                    <div style={{ textAlign: "center", marginBottom: 12 }}>
-                      <Text strong style={{ fontSize: 30, color: token.colorText, lineHeight: 1.2 }}>
-                        {precioFormateado(plan.precio)}
-                      </Text>
-                      <div>
-                        <Text type="secondary" style={{ fontSize: 13 }}>
-                          por mes
-                        </Text>
-                      </div>
-                    </div>
+                  {periodicidad === "mensual" && (
+                    <PrecioPlan
+                      plan={plan}
+                      modalidad="mensual"
+                      size={30}
+                      color={token.colorText}
+                      mutedColor={token.colorTextQuaternary}
+                    />
                   )}
 
-                  {periodicidad === "anual" && plan.precio_anual != null && (
-                    <div style={{ textAlign: "center", marginBottom: 12 }}>
-                      <Text strong style={{ fontSize: 30, color: token.colorText, lineHeight: 1.2 }}>
-                        {precioFormateado(plan.precio_anual)}
-                      </Text>
-                      <div>
-                        <Text type="secondary" style={{ fontSize: 13 }}>
-                          por año
-                        </Text>
+                  {periodicidad === "anual" &&
+                    (plan.precio_anual != null ? (
+                      <PrecioPlan
+                        plan={plan}
+                        modalidad="anual"
+                        size={30}
+                        color={token.colorText}
+                        mutedColor={token.colorTextQuaternary}
+                      />
+                    ) : (
+                      <div style={{ textAlign: "center", marginBottom: 12 }}>
+                        <Text type="secondary">Precio anual no configurado</Text>
                       </div>
-                    </div>
-                  )}
-
-                  {periodicidad === "anual" && plan.precio_anual == null && (
-                    <div style={{ textAlign: "center", marginBottom: 12 }}>
-                      <Text type="secondary">Precio anual no configurado</Text>
-                    </div>
-                  )}
+                    ))}
 
                   {limites.length > 0 && (
                     <div

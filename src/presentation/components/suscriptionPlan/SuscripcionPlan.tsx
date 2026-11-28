@@ -25,7 +25,12 @@ import {
 import { useEmpresa } from "@/presentation/providers";
 import { usePlanes } from "@/presentation/hooks/usePlanes";
 import { useSeleccionarPlan } from "@/presentation/hooks/useSeleccionarPlan";
-import { iconoDePlan, limitesDePlan, precioFormateado } from "@/presentation/pages/auth/planInfo";
+import {
+  PrecioPlan,
+  iconoDePlan,
+  limitesDePlan,
+  checkoutDePlan,
+} from "@/presentation/pages/auth/planInfo";
 import { PLANES_FALLBACK } from "@/presentation/pages/auth/planesPago";
 
 const { Text, Title } = Typography;
@@ -132,7 +137,10 @@ export function SuscripcionPlan() {
     }
 
     setPlanAbierto(planElegido.clave);
-    const ventanaCheckout = planElegido.url_checkout ? window.open("", "_blank") : null;
+    // Si el descuento esta vigente, el link lleva el cupon (?coupon=) para
+    // que Hotmart cobre el precio promocional.
+    const urlPago = checkoutDePlan(planElegido, "mensual");
+    const ventanaCheckout = urlPago ? window.open("", "_blank") : null;
     if (ventanaCheckout) ventanaCheckout.opener = null;
 
     try {
@@ -142,7 +150,7 @@ export function SuscripcionPlan() {
       });
       messageApi.success(`Seleccionaste el plan ${planElegido.nombre}.`);
 
-      if (!planElegido.url_checkout) {
+      if (!urlPago) {
         messageApi.warning(
           "Este plan aún no tiene un enlace de pago configurado. Contacta al administrador para activarlo.",
         );
@@ -150,10 +158,10 @@ export function SuscripcionPlan() {
       }
 
       if (ventanaCheckout) {
-        ventanaCheckout.location.href = planElegido.url_checkout;
+        ventanaCheckout.location.href = urlPago;
       } else {
         messageApi.info("Abriendo el pago en esta pestaña.");
-        window.location.assign(planElegido.url_checkout);
+        window.location.assign(urlPago);
       }
     } catch (error) {
       ventanaCheckout?.close();
@@ -283,14 +291,7 @@ export function SuscripcionPlan() {
                       <Text type="secondary">{planOpcion.descripcion}</Text>
                     )}
                   </div>
-                  {planOpcion.precio != null && (
-                    <div style={{ textAlign: "center", marginBottom: 12 }}>
-                      <Title level={3} style={{ margin: 0 }}>
-                        {precioFormateado(planOpcion.precio)}
-                      </Title>
-                      <Text type="secondary">por mes</Text>
-                    </div>
-                  )}
+                  <PrecioPlan plan={planOpcion} modalidad="mensual" size={24} />
                   {limites.length > 0 && (
                     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                       {limites.map((limite) => (
