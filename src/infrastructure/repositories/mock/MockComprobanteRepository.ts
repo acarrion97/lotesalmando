@@ -46,4 +46,17 @@ export class MockComprobanteRepository implements ComprobanteRepository {
   async deleteByClienteId(clienteId: number): Promise<void> {
     this.data = this.data.filter((c) => c.id_cliente !== clienteId);
   }
+
+  /** Rutas de archivo de los comprobantes de una cuota (sin borrar). */
+  snapshotPorCobranza(cobranzaId: number): string[] {
+    return this.data.filter((c) => c.id_cobranza === cobranzaId).map((c) => c.archivo_url);
+  }
+
+  /** Borra los comprobantes de las cuotas indicadas; devuelve cuántos había. */
+  async deleteByCobranzaIds(cobranzaIds: number[]): Promise<number> {
+    const ids = new Set(cobranzaIds);
+    const antes = this.data.length;
+    this.data = this.data.filter((c) => !ids.has(c.id_cobranza));
+    return antes - this.data.length;
+  }
 }

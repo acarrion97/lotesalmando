@@ -87,10 +87,13 @@ import { MockConfirmarPagoConRecibo } from "@/infrastructure/transactions/MockCo
 import { SupabaseConfirmarPagoConRecibo } from "@/infrastructure/transactions/SupabaseConfirmarPagoConRecibo";
 import type { ActualizarPagoPort } from "@/application/pagos/ports/ActualizarPago";
 import type { EliminarPagoPort } from "@/application/pagos/ports/EliminarPago";
+import type { EliminarVentaPort } from "@/application/ventas/ports/EliminarVenta";
 import { MockActualizarPago } from "@/infrastructure/transactions/MockActualizarPago";
 import { MockEliminarPago } from "@/infrastructure/transactions/MockEliminarPago";
 import { SupabaseActualizarPago } from "@/infrastructure/transactions/SupabaseActualizarPago";
 import { SupabaseEliminarPago } from "@/infrastructure/transactions/SupabaseEliminarPago";
+import { MockEliminarVenta } from "@/infrastructure/transactions/MockEliminarVenta";
+import { SupabaseEliminarVenta } from "@/infrastructure/transactions/SupabaseEliminarVenta";
 import { MockEmitirReciboPagoPrevio } from "@/infrastructure/transactions/MockEmitirReciboPagoPrevio";
 import { SupabaseEmitirReciboPagoPrevio } from "@/infrastructure/transactions/SupabaseEmitirReciboPagoPrevio";
 import { MockObtenerEstadisticasDashboard } from "@/infrastructure/repositories/mock/MockObtenerEstadisticasDashboard";
@@ -158,6 +161,8 @@ export interface Repositories {
   actualizarPago: ActualizarPagoPort;
   /** Baja de pagos con motivo guardado en auditoría (RPC `eliminar_pago`). */
   eliminarPago: EliminarPagoPort;
+  /** Baja de ventas en cascada con motivo guardado en auditoría (RPC `eliminar_venta_en_cascada`). */
+  eliminarVenta: EliminarVentaPort;
   /** Entradas (señas) cobradas al reservar un lote; no apuntan a cuota. */
   entradaRepo: EntradaReservaRepository;
   usuarioRepo: UsuarioRepository;
@@ -275,6 +280,14 @@ function createMockRepositories(): Repositories {
 
   const actualizarPago = new MockActualizarPago(cobranzaRepo, pagoRepo, reciboRepo);
   const eliminarPago = new MockEliminarPago(cobranzaRepo, pagoRepo, reciboRepo);
+  const eliminarVenta = new MockEliminarVenta(
+    saleRepo,
+    contractRepo,
+    cobranzaRepo,
+    pagoRepo,
+    reciboRepo,
+    comprobanteRepo,
+  );
 
   const prospectoRepo: ProspectoRepository = {
     getAll: async () => [],
@@ -394,6 +407,7 @@ function createMockRepositories(): Repositories {
     emitirReciboPagoPrevio,
     actualizarPago,
     eliminarPago,
+    eliminarVenta,
     entradaRepo: new MockEntradaReservaRepository(),
     usuarioRepo: new MockUsuarioRepository(),
     aceptarCotizacion,
@@ -444,6 +458,7 @@ function createSupabaseRepositories(): Repositories {
   const emitirReciboPagoPrevio = new SupabaseEmitirReciboPagoPrevio();
   const actualizarPago = new SupabaseActualizarPago();
   const eliminarPago = new SupabaseEliminarPago();
+  const eliminarVenta = new SupabaseEliminarVenta();
 
   return {
     empresaRepo: new SupabaseEmpresaRepository(),
@@ -462,6 +477,7 @@ function createSupabaseRepositories(): Repositories {
     emitirReciboPagoPrevio,
     actualizarPago,
     eliminarPago,
+    eliminarVenta,
     entradaRepo: new SupabaseEntradaReservaRepository(),
     usuarioRepo: new SupabaseUsuarioRepository(),
     inventarioRepo: new SupabaseInventarioRepository(),

@@ -36,6 +36,7 @@ import { UpdateClienteUseCase } from "@/application/clientes/use-cases/UpdateCli
 import { DeleteClienteUseCase } from "@/application/clientes/use-cases/DeleteClienteUseCase";
 import { ActualizarPagoUseCase } from "@/application/pagos/use-cases/ActualizarPagoUseCase";
 import { EliminarPagoUseCase } from "@/application/pagos/use-cases/EliminarPagoUseCase";
+import { EliminarVentaUseCase } from "@/application/ventas/use-cases/EliminarVentaUseCase";
 import { GetCotizacionesUseCase } from "@/application/cotizaciones/use-cases/GetCotizacionesUseCase";
 import { CreateCotizacionUseCase } from "@/application/cotizaciones/use-cases/CreateCotizacionUseCase";
 import { UpdateCotizacionUseCase } from "@/application/cotizaciones/use-cases/UpdateCotizacionUseCase";
@@ -203,6 +204,7 @@ export interface UseCases {
   actualizarPago: ActualizarPagoUseCase;
   /** Elimina pagos dejando el motivo en la auditoría. */
   eliminarPago: EliminarPagoUseCase;
+  eliminarVenta: EliminarVentaUseCase;
   getRecibos: GetRecibosUseCase;
   descargarRecibo: DescargarReciboUseCase;
   getCarteraMetricas: GetCarteraMetricasUseCase;
@@ -382,6 +384,11 @@ export function createUseCases(repos: Repositories): UseCases {
     ),
     actualizarPago: new ActualizarPagoUseCase(repos.actualizarPago),
     eliminarPago: new EliminarPagoUseCase(repos.eliminarPago),
+    eliminarVenta: new EliminarVentaUseCase(
+      repos.eliminarVenta,
+      repos.comprobanteStorage,
+      repos.documentoContratoStorage,
+    ),
     getRecibos: new GetRecibosUseCase(repos.reciboRepo),
     descargarRecibo: new DescargarReciboUseCase(repos.reciboRepo, generadorReciboDocumento),
     getCarteraMetricas: new GetCarteraMetricasUseCase(repos.cobranzaRepo),

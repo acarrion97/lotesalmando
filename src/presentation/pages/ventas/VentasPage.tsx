@@ -23,6 +23,7 @@ import {
   DownloadOutlined,
   FilePdfOutlined,
   FileWordOutlined,
+  DeleteOutlined,
 } from "@ant-design/icons";
 import type { TableColumnType } from "antd";
 import {
@@ -37,6 +38,7 @@ import {
   useDescargarDocumentoContrato,
   useEtapas,
   useProyectos,
+  usePuede,
 } from "@/presentation/hooks";
 import type { Venta, VentaEstado } from "@/domain/venta/entities/Venta";
 import { DataTable } from "@/presentation/components/common/DataTable";
@@ -51,6 +53,7 @@ import {
 import { dentroDelRango, diaEnEmpresa, formatCurrency, formatDateOnly } from "@/utils";
 import { useEmpresa } from "@/presentation/providers";
 import { CuotasPendientesVenta } from "./CuotasPendientesVenta";
+import { EliminarVentaModal } from "@/presentation/components/ventas/EliminarVentaModal";
 
 const { Title, Text } = Typography;
 
@@ -138,6 +141,8 @@ export function VentasPage() {
     (idAsesor ? asesorMap[idAsesor] : undefined) ?? "Sin asesor";
   const [searchText, setSearchText] = useState("");
   const [proyectoFilter, setProyectoFilter] = useState<number | null>(null);
+  const [ventaAEliminar, setVentaAEliminar] = useState<Venta | null>(null);
+  const puedeEliminarVentas = usePuede("eliminar_ventas");
   const [filtroFechas, setFiltroFechas] = useState<FiltroFechas>(FILTRO_FECHAS_INICIAL);
   const [modalState, setModalState] = useState<ModalState>({
     type: null,
@@ -312,7 +317,7 @@ export function VentasPage() {
     {
       title: "Acciones",
       key: "acciones",
-      width: 80,
+      width: puedeEliminarVentas ? 110 : 80,
       render: (_, record) => (
         <Space size={4}>
           <Tooltip title="Ver detalle">
@@ -323,6 +328,16 @@ export function VentasPage() {
               style={{ color: "#1677ff" }}
             />
           </Tooltip>
+          {puedeEliminarVentas && (
+            <Tooltip title="Eliminar venta (en cascada)">
+              <Button
+                type="text"
+                danger
+                icon={<DeleteOutlined />}
+                onClick={() => setVentaAEliminar(record)}
+              />
+            </Tooltip>
+          )}
         </Space>
       ),
     },
@@ -520,6 +535,12 @@ export function VentasPage() {
           </div>
         )}
       </Modal>
+
+      <EliminarVentaModal
+        open={ventaAEliminar !== null}
+        venta={ventaAEliminar}
+        onClose={() => setVentaAEliminar(null)}
+      />
     </div>
   );
 }
