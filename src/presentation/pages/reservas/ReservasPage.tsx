@@ -453,7 +453,8 @@ export function ReservasPage() {
     setLoteVenta(lote);
     ventaForm.resetFields();
     ventaForm.setFieldsValue({
-      monto_entrada: cotizacionPendiente?.monto_entrada ?? 0,
+      // Entrada opcional: vacío = venta sin entrada (se envía 0).
+      monto_entrada: cotizacionPendiente?.monto_entrada,
       num_cuotas: cotizacionPendiente?.num_cuotas ?? 12,
     });
   };
@@ -474,7 +475,7 @@ export function ReservasPage() {
       return;
     }
 
-    let values: { monto_entrada: number; num_cuotas: number };
+    let values: { monto_entrada?: number | null; num_cuotas: number };
     try {
       values = await ventaForm.validateFields();
     } catch {
@@ -506,7 +507,7 @@ export function ReservasPage() {
           precio_ofertado: loteVenta.precio_lista,
           estado: "borrador",
           id_asesor: idAsesor,
-          monto_entrada: values.monto_entrada,
+          monto_entrada: values.monto_entrada ?? 0,
           num_cuotas: values.num_cuotas,
         });
         setCotizacionesPendientesVenta((actuales) => ({
@@ -1098,13 +1099,14 @@ export function ReservasPage() {
                   <Form.Item
                     name="monto_entrada"
                     label="Entrada"
-                    rules={[{ required: true, message: "Ingrese el valor de entrada" }]}
+                    extra="Opcional: déjelo vacío para vender sin entrada."
                   >
                     <InputNumber<number>
                       style={{ width: "100%" }}
                       min={0}
                       max={Math.max(0, loteVenta.precio_lista - 1)}
                       step={100}
+                      placeholder="Sin entrada"
                       disabled={Boolean(cotizacionesPendientesVenta[loteVenta.id_lote])}
                       formatter={(value) => `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
                       parser={(value) => Number(value?.replace(/\$\s?|[,]/g, "") || 0)}

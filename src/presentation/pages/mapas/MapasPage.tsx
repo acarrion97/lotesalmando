@@ -198,8 +198,9 @@ export function MapasPage() {
   } | null>(null);
   const [ventaSubmitting, setVentaSubmitting] = useState(false);
   const [reservaSubmitting, setReservaSubmitting] = useState(false);
-  // Condiciones de financiamiento del wizard de venta (spec mapa-publico/venta-directa)
-  const [ventaEntrada, setVentaEntrada] = useState<number>(0);
+  // Condiciones de financiamiento del wizard de venta (spec mapa-publico/venta-directa).
+  // La entrada es OPCIONAL: null = sin entrada (se envía 0).
+  const [ventaEntrada, setVentaEntrada] = useState<number | null>(null);
   const [ventaNumCuotas, setVentaNumCuotas] = useState<number>(12);
   const [cotizacionForm] = Form.useForm();
   const [ventaForm] = Form.useForm();
@@ -458,8 +459,8 @@ export function MapasPage() {
       setVentaStep(0);
       setSelectedCliente(null);
       setVentaClienteInfo(null);
-      // Defaults precargados del wizard: entrada 0 y 12 cuotas.
-      setVentaEntrada(0);
+      // Defaults precargados del wizard: sin entrada (opcional) y 12 cuotas.
+      setVentaEntrada(null);
       setVentaNumCuotas(12);
       ventaForm.resetFields();
       ventaClienteForm.resetFields();
@@ -604,10 +605,11 @@ export function MapasPage() {
   const prospectoReserva = prospectos?.find((p) => p.id_prospecto === selectedProspecto) ?? null;
 
   const precioVenta = selectedLote?.precio_lista ?? 0;
+  const ventaEntradaValor = ventaEntrada ?? 0;
   const financiamientoValido =
     precioVenta > 0 &&
-    ventaEntrada >= 0 &&
-    ventaEntrada < precioVenta &&
+    ventaEntradaValor >= 0 &&
+    ventaEntradaValor < precioVenta &&
     Number.isInteger(ventaNumCuotas) &&
     ventaNumCuotas >= 1;
 
@@ -640,7 +642,7 @@ export function MapasPage() {
       const lote = selectedLote;
       const usuarioId = user.id_usuario;
       const clienteInfo = ventaClienteInfo;
-      const entrada = ventaEntrada;
+      const entrada = ventaEntradaValor;
       const cuotas = ventaNumCuotas;
       setVentaSubmitting(true);
       (async () => {
@@ -1543,15 +1545,19 @@ export function MapasPage() {
             </Form.Item>
             <Row gutter={12}>
               <Col span={12}>
-                <Form.Item label="Entrada">
-                  <InputNumber
+                <Form.Item
+                  label="Entrada"
+                  extra="Opcional: déjela vacía para vender sin entrada."
+                >
+                  <InputNumber<number>
                     style={{ width: "100%" }}
                     min={0}
                     max={Math.max(0, precioVenta - 1)}
                     step={100}
                     prefix="$"
+                    placeholder="Sin entrada"
                     value={ventaEntrada}
-                    onChange={(value) => setVentaEntrada(value ?? 0)}
+                    onChange={(value) => setVentaEntrada(value)}
                   />
                 </Form.Item>
               </Col>
@@ -1600,12 +1606,12 @@ export function MapasPage() {
               </Title>
               <Text type="secondary">
                 Lote {selectedLote?.numero_lote} por {formatCurrency(precioVenta)} · Entrada{" "}
-                {formatCurrency(ventaEntrada)} · {ventaNumCuotas} cuotas
+                {formatCurrency(ventaEntradaValor)} · {ventaNumCuotas} cuotas
               </Text>
             </div>
             <TablaPlanCuotas
               precio_ofertado={precioVenta}
-              monto_entrada={ventaEntrada}
+              monto_entrada={ventaEntradaValor}
               num_cuotas={ventaNumCuotas}
               scrollY={240}
             />

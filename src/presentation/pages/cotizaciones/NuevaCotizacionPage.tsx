@@ -45,8 +45,9 @@ export function NuevaCotizacionPage() {
   const [selectedManzana, setSelectedManzana] = useState<number | null>(null);
   const [selectedLote, setSelectedLote] = useState<number | null>(null);
   const [precioOfertado, setPrecioOfertado] = useState<number>(0);
-  // Condiciones de financiamiento (spec cotizaciones/plan-de-pago)
-  const [montoEntrada, setMontoEntrada] = useState<number>(0);
+  // Condiciones de financiamiento (spec cotizaciones/plan-de-pago).
+  // La entrada es OPCIONAL: null = sin entrada (se envía 0).
+  const [montoEntrada, setMontoEntrada] = useState<number | null>(null);
   const [numCuotas, setNumCuotas] = useState<number>(12);
 
   // Selector de cliente acotado a la empresa seleccionada (migración 019).
@@ -125,10 +126,11 @@ export function NuevaCotizacionPage() {
     }
   };
 
+  const entradaValida = montoEntrada ?? 0;
   const condicionesValidas =
     precioOfertado > 0 &&
-    montoEntrada >= 0 &&
-    montoEntrada < precioOfertado &&
+    entradaValida >= 0 &&
+    entradaValida < precioOfertado &&
     Number.isInteger(numCuotas) &&
     numCuotas >= 1;
 
@@ -156,7 +158,7 @@ export function NuevaCotizacionPage() {
         precio_ofertado: precioOfertado,
         estado: "borrador",
         id_asesor: idAsesor,
-        monto_entrada: montoEntrada,
+        monto_entrada: entradaValida,
         num_cuotas: numCuotas,
       });
       await queryClient.invalidateQueries({ queryKey: ["cotizaciones"] });
@@ -170,7 +172,7 @@ export function NuevaCotizacionPage() {
       setSelectedLote(null);
       setPrecioOfertado(0);
       setIdAsesorInput(undefined);
-      setMontoEntrada(0);
+      setMontoEntrada(null);
       setNumCuotas(12);
       setCurrentStep(0);
       navigate("/cotizaciones");
@@ -348,21 +350,22 @@ export function NuevaCotizacionPage() {
                     label="Entrada"
                     extra={
                       precioOfertado > 0
-                        ? `Máximo ${formatCurrency(Math.max(0, precioOfertado - 1))}`
-                        : undefined
+                        ? `Opcional. Máximo ${formatCurrency(Math.max(0, precioOfertado - 1))}`
+                        : "Opcional: déjelo vacío para vender sin entrada."
                     }
                   >
-                    <InputNumber
+                    <InputNumber<number>
                       style={{ width: "100%" }}
                       min={0}
                       max={Math.max(0, precioOfertado - 1)}
                       step={100}
+                      placeholder="Sin entrada"
                       formatter={(value) => `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
                       parser={(value) =>
                         Number(value?.replace(/\$\s?|(,*)/g, "") ?? 0) as unknown as number
                       }
                       value={montoEntrada}
-                      onChange={(value) => setMontoEntrada(value ?? 0)}
+                      onChange={(value) => setMontoEntrada(value)}
                     />
                   </Form.Item>
                 </Col>
@@ -470,7 +473,7 @@ export function NuevaCotizacionPage() {
                   (nombreAsesor ?? <Text type="secondary">-</Text>)
                 )}
               </Descriptions.Item>
-              <Descriptions.Item label="Entrada">{formatCurrency(montoEntrada)}</Descriptions.Item>
+              <Descriptions.Item label="Entrada">{formatCurrency(entradaValida)}</Descriptions.Item>
               <Descriptions.Item label="Número de cuotas">{numCuotas}</Descriptions.Item>
               <Descriptions.Item label="Diferencia">
                 {selectedLoteData && precioOfertado > 0 ? (
@@ -490,7 +493,7 @@ export function NuevaCotizacionPage() {
             <div style={{ marginTop: 8 }}>
               <TablaPlanCuotas
                 precio_ofertado={precioOfertado}
-                monto_entrada={montoEntrada}
+                monto_entrada={entradaValida}
                 num_cuotas={numCuotas}
                 scrollY={260}
               />

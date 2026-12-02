@@ -15,8 +15,9 @@ export interface VentaAEliminar {
 
 /**
  * Elimina una venta en cascada: contrato, cuotas, pagos, recibos y
- * comprobantes. El motivo es obligatorio y queda guardado en
- * `ventas_eliminaciones` (migración 058) para explicar el borrado.
+ * comprobantes; libera el lote salvo que otra venta siga comprándolo y reabre la
+ * cotización en borrador. El cliente nunca se elimina. El motivo es
+ * obligatorio y queda guardado en `ventas_eliminaciones` (migración 058/059).
  */
 export function EliminarVentaModal({
   open,
@@ -58,11 +59,20 @@ export function EliminarVentaModal({
         queryClient.invalidateQueries({ queryKey: inventoryKeys.pagos(empresaId) }),
         queryClient.invalidateQueries({ queryKey: ["carteraMetricas"] }),
         queryClient.invalidateQueries({ queryKey: ["comprobantes"] }),
+        queryClient.invalidateQueries({ queryKey: ["cotizaciones"] }),
+        queryClient.invalidateQueries({ queryKey: inventoryKeys.lotes(empresaId) }),
+        queryClient.invalidateQueries({ queryKey: inventoryKeys.inventario() }),
       ]);
-      const { contratos, cuotas, pagos, recibos, comprobantes } = resultado.detalle;
+      const { contratos, cuotas, pagos, recibos, comprobantes, lote_liberado, cotizacion_reabierta } =
+        resultado.detalle;
+      const novedades = [
+        lote_liberado ? "lote liberado" : null,
+        cotizacion_reabierta ? "cotización reabierta" : null,
+      ].filter(Boolean);
       messageApi.success(
         `Venta #${venta.id_venta} eliminada en cascada` +
-          ` (contrato: ${contratos}, cuotas: ${cuotas}, pagos: ${pagos}, recibos: ${recibos}, comprobantes: ${comprobantes})`,
+          ` (contrato: ${contratos}, cuotas: ${cuotas}, pagos: ${pagos}, recibos: ${recibos}, comprobantes: ${comprobantes})` +
+          (novedades.length ? `; ${novedades.join(", ")}` : ""),
       );
       if (resultado.archivosPendientesEliminar > 0) {
         messageApi.warning(
@@ -99,7 +109,7 @@ export function EliminarVentaModal({
           showIcon
           style={{ marginBottom: 16 }}
           message="Acción irreversible"
-          description="Se eliminará la venta y, en cascada, su contrato, cuotas, pagos, recibos y comprobantes. Los pagos también quedarán registrados en el historial de pagos eliminados. El motivo quedará guardado en la auditoría."
+          description="Se eliminará la venta y, en cascada, su contrato, cuotas, pagos, recibos y comprobantes. El lote vuelve a estar disponible (si no queda otra venta sobre él) y la cotización se reabre en borrador. El cliente NO se elimina: se conserva con su historial. Los pagos quedarán registrados en el historial de pagos eliminados y el motivo en la auditoría."
         />
         {venta && (
           <Alert

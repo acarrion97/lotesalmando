@@ -13,6 +13,10 @@ export interface VentaEliminadaEnCascada {
   pagos: number;
   recibos: number;
   comprobantes: number;
+  /** El lote volvió a 'disponible' (si quedaba otra venta del mismo lote, no se libera). */
+  lote_liberado: boolean;
+  /** La cotización volvió de 'aceptada' a 'borrador' para poder volver a aceptarla. */
+  cotizacion_reabierta: boolean;
 }
 
 export interface VentaEliminada {
@@ -28,9 +32,11 @@ export interface VentaEliminada {
 
 /**
  * Eliminación de una venta en cascada. Va como transacción (RPC
- * eliminar_venta_en_cascada, migración 058): borra contrato, cuotas, pagos,
- * recibos y comprobantes, exige motivo y permiso eliminar_ventas, y deja
- * auditoría. No borra los archivos del storage; devuelve sus rutas.
+ * eliminar_venta_en_cascada, migración 058 + 059): borra contrato, cuotas,
+ * pagos, recibos y comprobantes, libera el lote (salvo que otra venta siga
+ * comprándolo), reabre la cotización a borrador y exige motivo y permiso
+ * eliminar_ventas, dejando auditoría. NO elimina el cliente. No borra los
+ * archivos del storage; devuelve sus rutas.
  */
 export interface EliminarVentaPort {
   execute(input: EliminarVentaInput): Promise<VentaEliminada>;

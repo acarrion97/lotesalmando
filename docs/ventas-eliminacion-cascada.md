@@ -1,6 +1,7 @@
 # Eliminación de ventas en cascada con motivo
 
 Ejecuta `supabase/migrations/058_eliminar_ventas_en_cascada_con_motivo.sql`
+y luego `supabase/migrations/059_liberar_lote_y_cotizacion_al_eliminar_venta.sql`
 en el SQL Editor de Supabase después de las migraciones anteriores.
 
 Desde **Ventas**, quien tenga el permiso `eliminar_ventas` (asignado por
@@ -27,6 +28,22 @@ se borran desde SQL: la aplicación los elimina después de confirmar la
 transacción; si esa limpieza falla, se informa y las rutas quedan en
 `ventas_eliminaciones.archivos_storage`.
 
-Nota: eliminar la venta **no** cambia el estado del lote ni reabre la
-cotización asociada (mismo criterio que la eliminación en cascada de
-clientes, migración 049).
+## Lote y cotización (migración 059)
+
+4. **Lote**: si estaba `vendido` y **no queda ninguna otra venta** sobre ese
+   lote, vuelve a `disponible` y el cambio queda trazado en `inventario`
+   (vendido → disponible). Si hay **ventas duplicadas** sobre el mismo lote,
+   el lote **no** se libera: sigue `vendido` hasta eliminar la última venta
+   que lo compra.
+5. **Cotización**: si estaba `aceptada`, vuelve a `borrador` para poder
+   editarse y aceptarse otra vez (el trigger diferido
+   `trg_cotizador_aceptada_requiere_venta` sigue cumplido: al commit ninguna
+   cotización queda `aceptada` sin venta).
+
+Ambas novedades se informan en `detalle.lote_liberado` y
+`detalle.cotizacion_reabierta` de la respuesta de la RPC, que la app muestra
+tras eliminar.
+
+Nota: eliminar la venta **no elimina al cliente** (se conserva con su
+historial; distinto de la eliminación en cascada de clientes, migración
+049).

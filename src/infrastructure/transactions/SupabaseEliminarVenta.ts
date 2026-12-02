@@ -51,6 +51,8 @@ export class SupabaseEliminarVenta implements EliminarVentaPort {
         pagos: Number(detalle.pagos ?? 0),
         recibos: Number(detalle.recibos ?? 0),
         comprobantes: Number(detalle.comprobantes ?? 0),
+        lote_liberado: Boolean(detalle.lote_liberado),
+        cotizacion_reabierta: Boolean(detalle.cotizacion_reabierta),
       },
     };
   }

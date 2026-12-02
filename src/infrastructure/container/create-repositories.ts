@@ -287,6 +287,9 @@ function createMockRepositories(): Repositories {
     pagoRepo,
     reciboRepo,
     comprobanteRepo,
+    lotRepository,
+    cotizacionRepo,
+    inventarioRepo,
   );
 
   const prospectoRepo: ProspectoRepository = {

@@ -140,7 +140,8 @@ export function CotizacionesPage() {
       });
     }
     if (tipo === "create") {
-      form.setFieldsValue({ monto_entrada: 0, num_cuotas: 12 });
+      // La entrada es opcional: se envía 0 si se deja vacía.
+      form.setFieldsValue({ monto_entrada: undefined, num_cuotas: 12 });
     }
   };
 
@@ -619,9 +620,9 @@ export function CotizacionesPage() {
                 <Form.Item
                   name="monto_entrada"
                   label="Entrada"
+                  extra="Opcional: déjelo vacío para cotizar sin entrada."
                   dependencies={["precio_ofertado"]}
                   rules={[
-                    { required: true, message: "Ingrese la entrada" },
                     ({ getFieldValue }) => ({
                       validator: (_, value: number | null | undefined) => {
                         const precio = Number(getFieldValue("precio_ofertado") ?? 0);

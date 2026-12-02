@@ -12,7 +12,15 @@ const portResultado: VentaEliminada = {
   id_eliminacion: 1,
   documentos_contrato: ["contrato-1.pdf"],
   comprobantes: ["comp-1.png"],
-  detalle: { contratos: 1, cuotas: 3, pagos: 2, recibos: 1, comprobantes: 1 },
+  detalle: {
+    contratos: 1,
+    cuotas: 3,
+    pagos: 2,
+    recibos: 1,
+    comprobantes: 1,
+    lote_liberado: true,
+    cotizacion_reabierta: true,
+  },
 };
 
 function build(overrides?: Partial<EliminarVentaPort>) {
@@ -73,7 +81,15 @@ test("recorta el motivo y elimina archivos del storage tras confirmar", async ()
   assert.deepEqual(borradosContrato, ["contrato-1.pdf"]);
   assert.deepEqual(borradosComprobante, ["comp-1.png"]);
   assert.equal(r.archivosPendientesEliminar, 0);
-  assert.deepEqual(r.detalle, { contratos: 1, cuotas: 3, pagos: 2, recibos: 1, comprobantes: 1 });
+  assert.deepEqual(r.detalle, {
+    contratos: 1,
+    cuotas: 3,
+    pagos: 2,
+    recibos: 1,
+    comprobantes: 1,
+    lote_liberado: true,
+    cotizacion_reabierta: true,
+  });
 });
 
 test("informa archivos pendientes si la limpieza del storage falla", async () => {
