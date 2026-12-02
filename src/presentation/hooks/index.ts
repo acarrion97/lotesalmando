@@ -43,6 +43,7 @@ export { useAsesores } from "./useAsesores";
 export { useAsesorDeSesion } from "./useAsesorDeSesion";
 export { useInventario } from "./useInventario";
 export { useOnlineStatus } from "./useOnlineStatus";
+export { useColumnasDescripcion } from "./useColumnasDescripcion";
 export { useRoles } from "./useRoles";
 export { useRolesPorUsuarios } from "./useRolesPorUsuarios";
 export { usePermisosCatalogo } from "./usePermisosCatalogo";

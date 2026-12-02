@@ -16,7 +16,7 @@ import { EyeOutlined, FileTextOutlined, FilePdfOutlined, FileWordOutlined, Setti
 import type { TableColumnType } from "antd";
 
 const { Text } = Typography;
-import { useContratos, useCotizaciones, useVentas, useInfoContratos, useProyectos } from "@/presentation/hooks";
+import { useColumnasDescripcion, useContratos, useCotizaciones, useVentas, useInfoContratos, useProyectos } from "@/presentation/hooks";
 import { DataTable } from "@/presentation/components/common/DataTable";
 import { PageToolbar } from "@/presentation/components/common/PageToolbar";
 import { FiltroProyecto } from "@/presentation/components/common/FiltroProyecto";
@@ -38,6 +38,7 @@ type ContratoRow = {
 
 export function ContratosPage() {
   const { data: contratos, isLoading } = useContratos();
+  const columnas = useColumnasDescripcion();
   const { data: ventas } = useVentas();
   const { data: cotizaciones } = useCotizaciones();
   const { infoDeContrato, isLoading: loadingRelaciones } = useInfoContratos();
@@ -279,26 +280,30 @@ export function ContratosPage() {
         width={500}
       >
         {viewModal.record && (
-          <Descriptions bordered column={2} size="small" style={{ marginTop: 16 }}>
+          <Descriptions bordered column={columnas} size="small" style={{ marginTop: 16 }}>
             <Descriptions.Item label="# Contrato">
               <Tag color="blue">{viewModal.record.numero_contrato}</Tag>
             </Descriptions.Item>
             <Descriptions.Item label="# Venta">{viewModal.record.id_venta}</Descriptions.Item>
-            <Descriptions.Item label="Cliente" span={2}>{infoDeContrato(viewModal.record.id_contrato)?.cliente ?? "-"}</Descriptions.Item>
-            <Descriptions.Item label="Lote" span={2}>{infoDeContrato(viewModal.record.id_contrato)?.lote ?? "-"}</Descriptions.Item>
-            <Descriptions.Item label="Monto Total" span={2}>
+            <Descriptions.Item label="Cliente" span={columnas}>
+              {infoDeContrato(viewModal.record.id_contrato)?.cliente ?? "-"}
+            </Descriptions.Item>
+            <Descriptions.Item label="Lote" span={columnas}>
+              {infoDeContrato(viewModal.record.id_contrato)?.lote ?? "-"}
+            </Descriptions.Item>
+            <Descriptions.Item label="Monto Total" span={columnas}>
               <span style={{ fontWeight: 700, fontSize: 18 }}>
                 ${viewModal.record.monto_total.toLocaleString()}
               </span>
             </Descriptions.Item>
-            <Descriptions.Item label="Entrada" span={2}>
+            <Descriptions.Item label="Entrada" span={columnas}>
               {entradaDetalle !== null ? (
                 formatCurrency(entradaDetalle)
               ) : (
                 <Text type="secondary">Sin cotización asociada</Text>
               )}
             </Descriptions.Item>
-            <Descriptions.Item label="Monto financiado" span={2}>
+            <Descriptions.Item label="Monto financiado" span={columnas}>
               {financiadoDetalle !== null ? (
                 <span style={{ fontWeight: 600 }}>{formatCurrency(financiadoDetalle)}</span>
               ) : (
@@ -306,7 +311,7 @@ export function ContratosPage() {
               )}
             </Descriptions.Item>
             {financiamientoDetalle && (
-              <Descriptions.Item label="Número de cuotas" span={2}>
+              <Descriptions.Item label="Número de cuotas" span={columnas}>
                 {financiamientoDetalle.num_cuotas}
               </Descriptions.Item>
             )}

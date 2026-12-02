@@ -4,7 +4,7 @@ import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEmpresa } from "@/presentation/providers";
-import { useOnlineStatus } from "@/presentation/hooks";
+import { useColumnasDescripcion, useOnlineStatus } from "@/presentation/hooks";
 import { inventoryKeys } from "@/presentation/hooks/inventoryKeys";
 import { getContainer } from "@/infrastructure/container";
 import { formatCurrency, formatDateOnly } from "@/utils";
@@ -59,6 +59,7 @@ export function EditarCuotaModal({
   const empresaId = empresaActual?.id_empresa ?? 0;
   const queryClient = useQueryClient();
   const isOnline = useOnlineStatus();
+  const columnas = useColumnasDescripcion();
 
   useEffect(() => {
     if (open && cuota) {
@@ -130,8 +131,8 @@ export function EditarCuotaModal({
       {contextHolder}
       <div style={{ marginTop: 16 }}>
         {cuota && (
-          <Descriptions bordered size="small" column={2} style={{ marginBottom: 16 }}>
-            <Descriptions.Item label="Cliente" span={2}>
+          <Descriptions bordered size="small" column={columnas} style={{ marginBottom: 16 }}>
+            <Descriptions.Item label="Cliente" span={columnas}>
               {cuota.cliente ?? `Cobranza #${cuota.id_cobranza}`}
               {cuota.cedula ? ` · ${cuota.cedula}` : ""}
             </Descriptions.Item>
@@ -145,12 +146,12 @@ export function EditarCuotaModal({
                 {estadoCuota[cuota.estado ?? ""]?.label ?? cuota.estado ?? "-"}
               </Tag>
             </Descriptions.Item>
-            <Descriptions.Item label="Vencimiento actual" span={2}>
+            <Descriptions.Item label="Vencimiento actual" span={columnas}>
               {cuota.fecha_vencimiento
                 ? formatDateOnly(cuota.fecha_vencimiento.slice(0, 10))
                 : "-"}
             </Descriptions.Item>
-            <Descriptions.Item label="Pagado registrado" span={2}>
+            <Descriptions.Item label="Pagado registrado" span={columnas}>
               <Text strong>{formatCurrency(cuota.pagado ?? 0)}</Text>
               {cuota.pagado !== undefined && cuota.pagado > 0 && (
                 <Text type="secondary">

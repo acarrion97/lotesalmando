@@ -46,6 +46,7 @@ import {
   LinkOutlined,
 } from "@ant-design/icons";
 import {
+  useColumnasDescripcion,
   useProyectos,
   useClientes,
   useProspectos,
@@ -203,6 +204,11 @@ export function MapasPage() {
   const [cotizacionForm] = Form.useForm();
   const [ventaForm] = Form.useForm();
   const [ventaClienteForm] = Form.useForm();
+
+  // En pantallas chicas (<=576px) el modal se estrecha con el viewport, así que
+  // la ficha pasa a una sola columna: con dos, cada celda queda tan angosta que
+  // el texto (cédula, manzana…) se corta letra por letra.
+  const columnasFicha = useColumnasDescripcion();
 
   const { user } = useAuth();
   const { empresaActual } = useEmpresa();
@@ -1138,18 +1144,18 @@ export function MapasPage() {
       >
         {selectedLote && (
           <div>
-            <Descriptions column={2} bordered size="small" style={{ marginBottom: 20 }}>
+            <Descriptions column={columnasFicha} bordered size="small" style={{ marginBottom: 20 }}>
               <Descriptions.Item label="Numero">{selectedLote.numero_lote}</Descriptions.Item>
               <Descriptions.Item label="Manzana">
                 {manzanasData?.find((m) => m.id_manzana === selectedLote.id_manzana)
                   ?.nombre_codigo ?? selectedLote.id_manzana}
               </Descriptions.Item>
-              <Descriptions.Item label="Precio Lista" span={2}>
+              <Descriptions.Item label="Precio Lista" span={columnasFicha}>
                 <span style={{ fontWeight: 700, fontSize: 18, color: "#1677ff" }}>
                   {formatCurrency(selectedLote.precio_lista ?? 0)}
                 </span>
               </Descriptions.Item>
-              <Descriptions.Item label="Estado" span={2}>
+              <Descriptions.Item label="Estado" span={columnasFicha}>
                 <Tag
                   color={(estadoConfig[selectedLote.estado] ?? estadoConfig.disponible).color}
                   icon={(estadoConfig[selectedLote.estado] ?? estadoConfig.disponible).icon}

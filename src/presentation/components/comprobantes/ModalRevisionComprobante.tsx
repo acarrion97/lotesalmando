@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Alert, Button, Descriptions, Image, Input, Modal, Select, Space, Spin, Typography } from "antd";
 import { CheckOutlined, CloseOutlined, FilePdfOutlined, FileTextOutlined } from "@ant-design/icons";
 import type { Comprobante } from "@/domain/comprobante/entities";
-import { useAbrirComprobante, useRevisionComprobante, useRecibosPorPagos, useDescargarRecibo, usePagos } from "@/presentation/hooks";
+import { useAbrirComprobante, useColumnasDescripcion, useRevisionComprobante, useRecibosPorPagos, useDescargarRecibo, usePagos } from "@/presentation/hooks";
 import type { Recibo } from "@/domain/recibo/entities";
 import { ComprobanteTag } from "./ComprobanteTag";
 import { formatCurrency, formatDateOnly } from "@/utils";
@@ -39,6 +39,7 @@ export function ModalRevisionComprobante({
   const abrir = useAbrirComprobante();
   const { aprobar, rechazar } = useRevisionComprobante();
   const descargarRecibo = useDescargarRecibo();
+  const columnas = useColumnasDescripcion();
 
   const idComprobante = comprobante?.id_comprobante ?? null;
   const idCobranza = comprobante?.id_cobranza ?? null;
@@ -151,9 +152,9 @@ export function ModalRevisionComprobante({
       >
         {comprobante && (
           <>
-            <Descriptions bordered column={2} size="small">
+            <Descriptions bordered column={columnas} size="small">
               {contexto && (
-                <Descriptions.Item label="Cuota" span={2}>
+                <Descriptions.Item label="Cuota" span={columnas}>
                   {contexto}
                 </Descriptions.Item>
               )}
@@ -167,11 +168,11 @@ export function ModalRevisionComprobante({
               <Descriptions.Item label="Enviado">
                 {comprobante.creado_en ? formatDateOnly(comprobante.creado_en.slice(0, 10)) : "-"}
               </Descriptions.Item>
-              <Descriptions.Item label="Archivo" span={2}>
+              <Descriptions.Item label="Archivo" span={columnas}>
                 {comprobante.archivo_nombre ?? "comprobante"}
               </Descriptions.Item>
               {comprobante.estado === "rechazado" && comprobante.nota_rechazo && (
-                <Descriptions.Item label="Motivo del rechazo" span={2}>
+                <Descriptions.Item label="Motivo del rechazo" span={columnas}>
                   <Text type="danger">{comprobante.nota_rechazo}</Text>
                 </Descriptions.Item>
               )}

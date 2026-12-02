@@ -5,6 +5,7 @@ import {
   CalculatorOutlined,
   HomeOutlined,
 } from "@ant-design/icons";
+import { useColumnasDescripcion } from "@/presentation/hooks";
 import type { PlanoLote } from "@/domain/mapa/entities";
 import { etiquetaLote } from "@/presentation/components/maps/PlanoInteractivo";
 import { ESTILO_ESTADO_PLANO } from "@/presentation/components/maps/estilosEstadoLote";
@@ -36,6 +37,7 @@ export function FichaLotePublico({
   onSiguiente,
   onSimular,
 }: FichaLotePublicoProps) {
+  const columnas = useColumnasDescripcion();
   const estilo = lote
     ? (ESTILO_ESTADO_PLANO[lote.estado] ?? ESTILO_ESTADO_PLANO.disponible)
     : ESTILO_ESTADO_PLANO.disponible;
@@ -75,7 +77,7 @@ export function FichaLotePublico({
             </div>
           </div>
 
-          <Descriptions column={2} bordered size="small" style={{ marginBottom: 20 }}>
+          <Descriptions column={columnas} bordered size="small" style={{ marginBottom: 20 }}>
             <Descriptions.Item label="Manzana">{etiquetaLote(lote)}</Descriptions.Item>
             <Descriptions.Item label="Número">{lote.numero_lote}</Descriptions.Item>
             {lote.superficie_m2 != null && (
@@ -84,7 +86,7 @@ export function FichaLotePublico({
               </Descriptions.Item>
             )}
             {lote.medidas && <Descriptions.Item label="Medidas">{lote.medidas}</Descriptions.Item>}
-            <Descriptions.Item label="Precio de lista" span={2}>
+            <Descriptions.Item label="Precio de lista" span={columnas}>
               {lote.precio_lista != null ? (
                 <span style={{ fontWeight: 700, fontSize: 18, color: "#1677ff" }}>
                   {money(lote.precio_lista)}
@@ -93,7 +95,7 @@ export function FichaLotePublico({
                 <Text type="secondary">Sin precio publicado</Text>
               )}
             </Descriptions.Item>
-            <Descriptions.Item label="Estado" span={2}>
+            <Descriptions.Item label="Estado" span={columnas}>
               <Tag color={estilo.color}>{estilo.label}</Tag>
             </Descriptions.Item>
           </Descriptions>

@@ -3,7 +3,7 @@ import { Card, Button, Space, Input, InputNumber, Tag, Typography, Modal, Form, 
 import { useQueryClient } from "@tanstack/react-query";
 import { PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined, UserOutlined, WarningOutlined, ClockCircleOutlined, FileProtectOutlined } from "@ant-design/icons";
 import type { TableColumnType } from "antd";
-import { useProspectos, useLotes, useManzanas, useOportunidades, useAsesorDeSesion, useEntradasReserva, useDocumentosProspecto, usePuede, useEtapas, useProyectos } from "@/presentation/hooks";
+import { useColumnasDescripcion, useProspectos, useLotes, useManzanas, useOportunidades, useAsesorDeSesion, useEntradasReserva, useDocumentosProspecto, usePuede, useEtapas, useProyectos } from "@/presentation/hooks";
 import { DOCUMENTOS_REQUERIDOS } from "@/domain/portalProspecto/entities";
 import type { Prospecto, ProspectoEstado } from "@/domain/prospecto/entities/Prospecto";
 import { getContainer } from "@/infrastructure/container";
@@ -38,6 +38,7 @@ interface ModalState {
 
 export function ProspectosPage() {
   const { data: prospectos, isLoading } = useProspectos();
+  const columnas = useColumnasDescripcion();
   const puedeRevisarDocumentos = usePuede("revisar_documentos_prospectos");
   const { data: documentosProspecto } = useDocumentosProspecto();
   const { empresaActual } = useEmpresa();
@@ -532,20 +533,22 @@ export function ProspectosPage() {
       >
         {modal.record && (
           <div>
-            <Descriptions bordered column={2} size="small" style={{ marginBottom: 16 }}>
-              <Descriptions.Item label="Nombre" span={2}>{modal.record.nombres}</Descriptions.Item>
+            <Descriptions bordered column={columnas} size="small" style={{ marginBottom: 16 }}>
+              <Descriptions.Item label="Nombre" span={columnas}>
+                {modal.record.nombres}
+              </Descriptions.Item>
               <Descriptions.Item label="Email">{modal.record.email || "N/A"}</Descriptions.Item>
               <Descriptions.Item label="Telefono">{modal.record.telefono || "N/A"}</Descriptions.Item>
               <Descriptions.Item label="Origen">{modal.record.origen}</Descriptions.Item>
               <Descriptions.Item label="Estado"><Tag color={estadoConfig[modal.record.estado]?.color}>{estadoConfig[modal.record.estado]?.label}</Tag></Descriptions.Item>
               {modal.record.estado === "reserva" && entradasDelProspecto !== null && (
-                <Descriptions.Item label="Entrada" span={2}>
+                <Descriptions.Item label="Entrada" span={columnas}>
                   <Text strong style={{ color: entradasDelProspecto > 0 ? "#389e0d" : undefined }}>
                     {entradasDelProspecto > 0 ? formatCurrency(entradasDelProspecto) : "Sin entrada registrada"}
                   </Text>
                 </Descriptions.Item>
               )}
-              <Descriptions.Item label="Notas" span={2}>{modal.record.notas || "Sin notas"}</Descriptions.Item>
+              <Descriptions.Item label="Notas" span={columnas}>{modal.record.notas || "Sin notas"}</Descriptions.Item>
             </Descriptions>
           </div>
         )}

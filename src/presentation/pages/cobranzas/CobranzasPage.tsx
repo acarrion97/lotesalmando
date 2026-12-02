@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { Card, Button, Tag, Descriptions, Modal, Row, Col, Statistic, Tooltip, message } from "antd";
 import { EyeOutlined, WarningOutlined, ReloadOutlined, CheckCircleOutlined, ClockCircleOutlined, CloseCircleOutlined, FileTextOutlined, SettingOutlined, EditOutlined } from "@ant-design/icons";
 import type { TableColumnType } from "antd";
-import { useCobranzas, useOnlineStatus, useContratos, useLookup, useInfoContratos, useComprobantes, usePagos, useRecibosPorPagos, useDescargarRecibo, useEmitirReciboPagoPrevio, useProyectos, usePuede } from "@/presentation/hooks";
+import { useColumnasDescripcion, useCobranzas, useOnlineStatus, useContratos, useLookup, useInfoContratos, useComprobantes, usePagos, useRecibosPorPagos, useDescargarRecibo, useEmitirReciboPagoPrevio, useProyectos, usePuede } from "@/presentation/hooks";
 import { getContainer } from "@/infrastructure/container";
 import { useQueryClient } from "@tanstack/react-query";
 import { RequiresConnection } from "@/presentation/components/common/RequiresConnection";
@@ -35,6 +35,7 @@ const estadoConfig: Record<string, { color: string; icon: React.ReactNode; label
 
 export function CobranzasPage() {
   const { data: cobranzas, isLoading } = useCobranzas();
+  const columnas = useColumnasDescripcion();
   const { data: contratos } = useContratos();
   const { data: comprobantes } = useComprobantes();
   const { data: pagos } = usePagos();
@@ -410,15 +411,15 @@ export function CobranzasPage() {
         <Button key="close" onClick={() => setViewModal({ visible: false, record: null })}>Cerrar</Button>,
       ]} width={500}>
         {viewModal.record && (
-          <Descriptions bordered column={2} size="small" style={{ marginTop: 16 }}>
+          <Descriptions bordered column={columnas} size="small" style={{ marginTop: 16 }}>
             <Descriptions.Item label="# Cobranza">{viewModal.record.id_cobranza}</Descriptions.Item>
             <Descriptions.Item label="Estado"><Tag color={estadoConfig[viewModal.record.estado]?.color}>{estadoConfig[viewModal.record.estado]?.label}</Tag></Descriptions.Item>
-            <Descriptions.Item label="Cliente" span={2}>{infoDeContrato(viewModal.record.id_contrato)?.cliente ?? "-"}</Descriptions.Item>
-            <Descriptions.Item label="Lote" span={2}>{infoDeContrato(viewModal.record.id_contrato)?.lote ?? "-"}</Descriptions.Item>
+            <Descriptions.Item label="Cliente" span={columnas}>{infoDeContrato(viewModal.record.id_contrato)?.cliente ?? "-"}</Descriptions.Item>
+            <Descriptions.Item label="Lote" span={columnas}>{infoDeContrato(viewModal.record.id_contrato)?.lote ?? "-"}</Descriptions.Item>
             <Descriptions.Item label="Contrato">#{viewModal.record.id_contrato}</Descriptions.Item>
             <Descriptions.Item label="Cuota">#{viewModal.record.numero_cuota}</Descriptions.Item>
-            <Descriptions.Item label="Vencimiento" span={2}>{viewModal.record.fecha_vencimiento ? formatDateOnly(diaEnEmpresa(viewModal.record.fecha_vencimiento)) : "-"}</Descriptions.Item>
-            <Descriptions.Item label="Monto" span={2}><span style={{ fontWeight: 700, fontSize: 18 }}>${viewModal.record.monto_cuota.toLocaleString()}</span></Descriptions.Item>
+            <Descriptions.Item label="Vencimiento" span={columnas}>{viewModal.record.fecha_vencimiento ? formatDateOnly(diaEnEmpresa(viewModal.record.fecha_vencimiento)) : "-"}</Descriptions.Item>
+            <Descriptions.Item label="Monto" span={columnas}><span style={{ fontWeight: 700, fontSize: 18 }}>${viewModal.record.monto_cuota.toLocaleString()}</span></Descriptions.Item>
           </Descriptions>
         )}
       </Modal>

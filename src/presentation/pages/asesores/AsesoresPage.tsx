@@ -31,6 +31,7 @@ import {
 import type { TableColumnType } from "antd";
 import {
   useAsesores,
+  useColumnasDescripcion,
   useLotes,
   useVentas,
   useUsuarios,
@@ -77,6 +78,7 @@ function mensajeErrorAsesor(error: unknown, fallback: string): string {
 
 export function AsesoresPage() {
   const { data: asesores, isLoading } = useAsesores();
+  const columnas = useColumnasDescripcion();
   const { data: lotes, isLoading: loadingLotes } = useLotes();
   const { data: ventas, isLoading: loadingVentas } = useVentas();
   const { data: cotizaciones, isLoading: loadingCotizaciones } = useCotizaciones();
@@ -507,7 +509,7 @@ export function AsesoresPage() {
       >
         {modal.record && (
           <>
-            <Descriptions bordered column={2} size="small">
+            <Descriptions bordered column={columnas} size="small">
               <Descriptions.Item label="Codigo">
                 <Tag color="blue">{modal.record.codigo}</Tag>
               </Descriptions.Item>
@@ -516,10 +518,10 @@ export function AsesoresPage() {
                   {estadoConfig[modal.record.estado]?.label}
                 </Tag>
               </Descriptions.Item>
-              <Descriptions.Item label="Nombre" span={2}>
+              <Descriptions.Item label="Nombre" span={columnas}>
                 {modal.record.nombre_comercial}
               </Descriptions.Item>
-              <Descriptions.Item label="Meta Mensual" span={2}>
+              <Descriptions.Item label="Meta Mensual" span={columnas}>
                 ${(modal.record.meta_ventas_mensual ?? 0).toLocaleString()}
               </Descriptions.Item>
             </Descriptions>

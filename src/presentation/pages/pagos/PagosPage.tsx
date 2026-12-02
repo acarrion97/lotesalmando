@@ -10,6 +10,7 @@ import {
 } from "@ant-design/icons";
 import type { TableColumnType } from "antd";
 import {
+  useColumnasDescripcion,
   usePagos,
   useOnlineStatus,
   useCobranzas,
@@ -63,6 +64,7 @@ const formasPago: Record<string, string> = {
 
 export function PagosPage() {
   const { data: pagos, isLoading } = usePagos();
+  const columnas = useColumnasDescripcion();
   const { data: cobranzas } = useCobranzas();
   const { data: contratos } = useContratos();
   // Recibos ya emitidos: solo los pagos con recibo ofrecen la descarga.
@@ -476,18 +478,18 @@ export function PagosPage() {
         width={500}
       >
         {viewModal.record && (
-          <Descriptions bordered column={2} size="small" style={{ marginTop: 16 }}>
+          <Descriptions bordered column={columnas} size="small" style={{ marginTop: 16 }}>
             <Descriptions.Item label="# Pago">{viewModal.record.id_pago}</Descriptions.Item>
             <Descriptions.Item label="Cobranza">
               <Tag>#{viewModal.record.id_cobranza}</Tag>
             </Descriptions.Item>
-            <Descriptions.Item label="Cliente" span={2}>
+            <Descriptions.Item label="Cliente" span={columnas}>
               {infoDeCobranza(viewModal.record.id_cobranza)?.cliente ?? "-"}
               {infoDeCobranza(viewModal.record.id_cobranza)?.cedula
                 ? ` · ${infoDeCobranza(viewModal.record.id_cobranza)?.cedula}`
                 : ""}
             </Descriptions.Item>
-            <Descriptions.Item label="Lote" span={2}>
+            <Descriptions.Item label="Lote" span={columnas}>
               {infoDeCobranza(viewModal.record.id_cobranza)?.lote ?? "-"}
             </Descriptions.Item>
             <Descriptions.Item label="Monto Pagado">

@@ -15,7 +15,7 @@ import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/presentation/providers";
-import { useOnlineStatus } from "@/presentation/hooks";
+import { useColumnasDescripcion, useOnlineStatus } from "@/presentation/hooks";
 import { getContainer } from "@/infrastructure/container";
 import { pagoSchema } from "@/presentation/validations";
 import { formatCurrency, formatDateOnly } from "@/utils";
@@ -85,6 +85,7 @@ export function RegistrarPagoModal({
   const [messageApi, contextHolder] = message.useMessage();
   const [guardando, setGuardando] = useState(false);
   const [idSeleccionado, setIdSeleccionado] = useState<number | null>(null);
+  const columnas = useColumnasDescripcion();
 
   const esCuotaFija = cobranza != null;
 
@@ -194,8 +195,8 @@ export function RegistrarPagoModal({
         )}
 
         {cobranzaActual ? (
-          <Descriptions bordered size="small" column={2} style={{ marginBottom: 16 }}>
-            <Descriptions.Item label="Cliente" span={2}>
+          <Descriptions bordered size="small" column={columnas} style={{ marginBottom: 16 }}>
+            <Descriptions.Item label="Cliente" span={columnas}>
               {cobranzaActual.cliente ?? `Cobranza #${cobranzaActual.id_cobranza}`}
               {cobranzaActual.cedula ? ` · ${cobranzaActual.cedula}` : ""}
             </Descriptions.Item>
@@ -213,11 +214,11 @@ export function RegistrarPagoModal({
                 {formatDateOnly(cobranzaActual.fecha_vencimiento.slice(0, 10))}
               </Descriptions.Item>
             )}
-            <Descriptions.Item label="Monto de la cuota" span={2}>
+            <Descriptions.Item label="Monto de la cuota" span={columnas}>
               <Text strong>{formatCurrency(cobranzaActual.monto_cuota)}</Text>
             </Descriptions.Item>
             {cobranzaActual.estado && (
-              <Descriptions.Item label="Estado" span={2}>
+              <Descriptions.Item label="Estado" span={columnas}>
                 <Tag color={estadoCuota[cobranzaActual.estado]?.color ?? "default"}>
                   {estadoCuota[cobranzaActual.estado]?.label ?? cobranzaActual.estado}
                 </Tag>

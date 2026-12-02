@@ -5,6 +5,7 @@ import type { DocumentoProspecto } from "@/domain/portalProspecto/entities";
 import { DOCUMENTOS_REQUERIDOS } from "@/domain/portalProspecto/entities";
 import {
   useAbrirDocumentoProspecto,
+  useColumnasDescripcion,
   useRevisionDocumentoProspecto,
 } from "@/presentation/hooks";
 import { formatDateOnly } from "@/utils";
@@ -43,6 +44,7 @@ export function ModalRevisionProspecto({
   const [rechazando, setRechazando] = useState(false);
   const abrir = useAbrirDocumentoProspecto();
   const { aprobar, rechazar } = useRevisionDocumentoProspecto();
+  const columnas = useColumnasDescripcion();
 
   const idDocumento = documento?.id_documento ?? null;
 
@@ -116,7 +118,7 @@ export function ModalRevisionProspecto({
       >
         {documento && (
           <>
-            <Descriptions bordered column={2} size="small">
+            <Descriptions bordered column={columnas} size="small">
               <Descriptions.Item label="Prospecto">
                 {documento.prospecto?.nombres ?? `#${documento.id_prospecto}`}
               </Descriptions.Item>
@@ -138,7 +140,7 @@ export function ModalRevisionProspecto({
                 {documento.archivo_nombre ?? "documento"}
               </Descriptions.Item>
               {documento.estado === "rechazado" && documento.nota_revision && (
-                <Descriptions.Item label="Observación" span={2}>
+                <Descriptions.Item label="Observación" span={columnas}>
                   <Text type="danger">{documento.nota_revision}</Text>
                 </Descriptions.Item>
               )}

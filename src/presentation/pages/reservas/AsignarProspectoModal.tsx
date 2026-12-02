@@ -2,7 +2,12 @@ import { useMemo, useState } from "react";
 import { Alert, Col, Descriptions, Form, Input, InputNumber, Modal, Radio, Row, Select, message } from "antd";
 import { UserAddOutlined } from "@ant-design/icons";
 import { useQueryClient } from "@tanstack/react-query";
-import { useProspectos, useOportunidades, useAsesorDeSesion } from "@/presentation/hooks";
+import {
+  useColumnasDescripcion,
+  useProspectos,
+  useOportunidades,
+  useAsesorDeSesion,
+} from "@/presentation/hooks";
 import { useAuth, useEmpresa } from "@/presentation/providers";
 import { getContainer } from "@/infrastructure/container";
 import type { Lote } from "@/domain/lote/entities/Lote";
@@ -43,6 +48,7 @@ export function AsignarProspectoModal({
   const queryClient = useQueryClient();
   const container = getContainer();
   const [form] = Form.useForm();
+  const columnas = useColumnasDescripcion();
   const [modo, setModo] = useState<Modo>("existente");
   const [guardando, setGuardando] = useState(false);
   const [messageApi, contextHolder] = message.useMessage();
@@ -177,12 +183,12 @@ export function AsignarProspectoModal({
       >
         {lote && (
           <div style={{ marginTop: 12 }}>
-            <Descriptions bordered size="small" column={2} style={{ marginBottom: 16 }}>
+            <Descriptions bordered size="small" column={columnas} style={{ marginBottom: 16 }}>
               <Descriptions.Item label="Lote">{lote.numero_lote}</Descriptions.Item>
               <Descriptions.Item label="Manzana">
                 {manzanaNombre ?? `Manzana ${lote.id_manzana}`}
               </Descriptions.Item>
-              <Descriptions.Item label="Precio lista" span={2}>
+              <Descriptions.Item label="Precio lista" span={columnas}>
                 {formatCurrency(lote.precio_lista)}
               </Descriptions.Item>
             </Descriptions>
